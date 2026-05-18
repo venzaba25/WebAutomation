@@ -33,6 +33,8 @@ import type {
   ListLogsParams,
   LogListResponse,
   RuleToggleInput,
+  SuggestReplyInput,
+  SuggestReplyResult,
   VerifyWebhookParams
 } from './api.schemas';
 
@@ -1236,6 +1238,77 @@ export const useClearLogs = <TError = ErrorType<unknown>,
         TContext
       > => {
       return useMutation(getClearLogsMutationOptions(options));
+    }
+
+export const getSuggestReplyUrl = () => {
+
+
+
+
+  return `/api/ai/suggest-reply`
+}
+
+/**
+ * @summary Generate AI-suggested reply and DM messages for a comment
+ */
+export const suggestReply = async (suggestReplyInput: SuggestReplyInput, options?: RequestInit): Promise<SuggestReplyResult> => {
+
+  return customFetch<SuggestReplyResult>(getSuggestReplyUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      suggestReplyInput,)
+  }
+);}
+
+
+
+
+export const getSuggestReplyMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof suggestReply>>, TError,{data: BodyType<SuggestReplyInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof suggestReply>>, TError,{data: BodyType<SuggestReplyInput>}, TContext> => {
+
+const mutationKey = ['suggestReply'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof suggestReply>>, {data: BodyType<SuggestReplyInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  suggestReply(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SuggestReplyMutationResult = NonNullable<Awaited<ReturnType<typeof suggestReply>>>
+    export type SuggestReplyMutationBody = BodyType<SuggestReplyInput>
+    export type SuggestReplyMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Generate AI-suggested reply and DM messages for a comment
+ */
+export const useSuggestReply = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof suggestReply>>, TError,{data: BodyType<SuggestReplyInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof suggestReply>>,
+        TError,
+        {data: BodyType<SuggestReplyInput>},
+        TContext
+      > => {
+      return useMutation(getSuggestReplyMutationOptions(options));
     }
 
 export const getVerifyWebhookUrl = (params?: VerifyWebhookParams,) => {

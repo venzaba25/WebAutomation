@@ -24,4 +24,6 @@ export * from './healthStatus';
 export * from './listLogsParams';
 export * from './logListResponse';
 export * from './ruleToggleInput';
+export * from './suggestReplyInput';
+export * from './suggestReplyResult';
 export * from './verifyWebhookParams';

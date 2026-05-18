@@ -274,6 +274,23 @@ export const ListLogsResponse = zod.object({
 
 
 /**
+ * @summary Generate AI-suggested reply and DM messages for a comment
+ */
+export const SuggestReplyBody = zod.object({
+  "commentText": zod.string(),
+  "triggerType": zod.string().nullish(),
+  "keyword": zod.string().nullish(),
+  "pageName": zod.string().nullish(),
+  "sendDm": zod.boolean().optional()
+})
+
+export const SuggestReplyResponse = zod.object({
+  "replyMessage": zod.string(),
+  "dmMessage": zod.string()
+})
+
+
+/**
  * @summary Facebook webhook verification challenge
  */
 export const VerifyWebhookQueryParams = zod.object({

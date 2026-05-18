@@ -10,6 +10,8 @@ servers:
 tags:
   - name: health
     description: Health operations
+  - name: ai
+    description: AI-powered suggestions
   - name: stats
     description: Dashboard statistics
   - name: facebook
@@ -288,6 +290,25 @@ paths:
         "204":
           description: Cleared
 
+  /ai/suggest-reply:
+    post:
+      operationId: suggestReply
+      tags: [ai]
+      summary: Generate AI-suggested reply and DM messages for a comment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SuggestReplyInput"
+      responses:
+        "200":
+          description: AI-generated reply suggestions
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuggestReplyResult"
+
   /webhook:
     get:
       operationId: verifyWebhook
@@ -326,6 +347,30 @@ components:
       required: [status]
       properties:
         status:
+          type: string
+
+    SuggestReplyInput:
+      type: object
+      required: [commentText]
+      properties:
+        commentText:
+          type: string
+        triggerType:
+          type: ["string", "null"]
+        keyword:
+          type: ["string", "null"]
+        pageName:
+          type: ["string", "null"]
+        sendDm:
+          type: boolean
+
+    SuggestReplyResult:
+      type: object
+      required: [replyMessage, dmMessage]
+      properties:
+        replyMessage:
+          type: string
+        dmMessage:
           type: string
 
     DashboardStats:

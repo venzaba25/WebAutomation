@@ -9,6 +9,22 @@ export interface HealthStatus {
   status: string;
 }
 
+export interface SuggestReplyInput {
+  commentText: string;
+  /** @nullable */
+  triggerType?: string | null;
+  /** @nullable */
+  keyword?: string | null;
+  /** @nullable */
+  pageName?: string | null;
+  sendDm?: boolean;
+}
+
+export interface SuggestReplyResult {
+  replyMessage: string;
+  dmMessage: string;
+}
+
 export type ActivityLogStatus = typeof ActivityLogStatus[keyof typeof ActivityLogStatus];
 
 

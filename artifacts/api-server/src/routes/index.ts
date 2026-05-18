@@ -6,6 +6,7 @@ import rulesRouter from "./rules";
 import settingsRouter from "./settings";
 import logsRouter from "./logs";
 import webhookRouter from "./webhook";
+import aiRouter from "./ai";
 
 const router: IRouter = Router();
 
@@ -16,5 +17,6 @@ router.use(rulesRouter);
 router.use(settingsRouter);
 router.use(logsRouter);
 router.use(webhookRouter);
+router.use(aiRouter);
 
 export default router;
