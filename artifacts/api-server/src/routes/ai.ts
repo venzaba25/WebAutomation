@@ -1,8 +1,28 @@
 import { Router, type IRouter } from "express";
-import { openai } from "@workspace/integrations-openai-ai-server";
+import OpenAI from "openai";
 import { SuggestReplyBody } from "@workspace/api-zod";
 
 const router: IRouter = Router();
+
+function getOpenAIClient(): OpenAI {
+  // Replit AI Integrations proxy (local dev on Replit)
+  if (
+    process.env.AI_INTEGRATIONS_OPENAI_BASE_URL &&
+    process.env.AI_INTEGRATIONS_OPENAI_API_KEY
+  ) {
+    return new OpenAI({
+      baseURL: process.env.AI_INTEGRATIONS_OPENAI_BASE_URL,
+      apiKey: process.env.AI_INTEGRATIONS_OPENAI_API_KEY,
+    });
+  }
+  // Standard OpenAI API key (Vercel / production)
+  if (process.env.OPENAI_API_KEY) {
+    return new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+  }
+  throw new Error(
+    "No OpenAI credentials configured. Set OPENAI_API_KEY or AI_INTEGRATIONS_OPENAI_* env vars.",
+  );
+}
 
 router.post("/ai/suggest-reply", async (req, res): Promise<void> => {
   const parsed = SuggestReplyBody.safeParse(req.body);
@@ -41,27 +61,31 @@ Respond ONLY with valid JSON in this exact format:
 }`;
 
   try {
+    const openai = getOpenAIClient();
     const completion = await openai.chat.completions.create({
-      model: "gpt-5-mini",
-      max_completion_tokens: 512,
+      model: "gpt-4o-mini",
+      max_tokens: 512,
       messages: [{ role: "user", content: prompt }],
     });
 
     const content = completion.choices[0]?.message?.content ?? "{}";
 
-    let parsed: { replyMessage?: string; dmMessage?: string };
+    let suggestion: { replyMessage?: string; dmMessage?: string };
     try {
-      parsed = JSON.parse(content) as { replyMessage?: string; dmMessage?: string };
+      suggestion = JSON.parse(content) as { replyMessage?: string; dmMessage?: string };
     } catch {
-      // Try to extract JSON from the response if it has extra text
       const match = content.match(/\{[\s\S]*\}/);
-      parsed = match ? (JSON.parse(match[0]) as { replyMessage?: string; dmMessage?: string }) : {};
+      suggestion = match
+        ? (JSON.parse(match[0]) as { replyMessage?: string; dmMessage?: string })
+        : {};
     }
 
     res.json({
-      replyMessage: parsed.replyMessage ?? "Thanks for your comment! We will get back to you soon.",
+      replyMessage:
+        suggestion.replyMessage ??
+        "Thanks for your comment! We will get back to you soon.",
       dmMessage:
-        parsed.dmMessage ??
+        suggestion.dmMessage ??
         "Hi! Thanks for reaching out. We will send you more details shortly.",
     });
   } catch (err) {

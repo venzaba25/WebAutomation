@@ -1,0 +1,16 @@
+{
+  "version": 2,
+  "buildCommand": "pnpm run typecheck:libs && pnpm --filter @workspace/fb-auto-reply run build:vercel",
+  "outputDirectory": "artifacts/fb-auto-reply/dist",
+  "functions": {
+    "api/index.ts": {
+      "runtime": "@vercel/node@5",
+      "memory": 512,
+      "maxDuration": 30
+    }
+  },
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": "/api" },
+    { "source": "/(.*)", "destination": "/index.html" }
+  ]
+}
