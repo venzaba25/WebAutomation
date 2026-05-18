@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "Facebook Auto Reply Tool"
+version = "1.0.0"
+id = "artifacts/fb-auto-reply"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 25093
+
+[services.development]
+run = "pnpm --filter @workspace/fb-auto-reply run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/fb-auto-reply", "run", "build" ]
+publicDir = "artifacts/fb-auto-reply/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "25093"
+BASE_PATH = "/"

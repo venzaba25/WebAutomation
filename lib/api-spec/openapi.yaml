@@ -3,20 +3,31 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Facebook Auto Reply Tool API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: stats
+    description: Dashboard statistics
+  - name: facebook
+    description: Facebook page connection
+  - name: rules
+    description: Automation rules
+  - name: settings
+    description: App settings
+  - name: logs
+    description: Activity logs
+  - name: webhook
+    description: Facebook webhook
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,13 +35,511 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /stats:
+    get:
+      operationId: getStats
+      tags: [stats]
+      summary: Get dashboard statistics
+      responses:
+        "200":
+          description: Dashboard stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardStats"
+
+  /facebook/page:
+    get:
+      operationId: getFacebookPage
+      tags: [facebook]
+      summary: Get connected Facebook page
+      responses:
+        "200":
+          description: Connected page info
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FacebookPage"
+        "404":
+          description: No page connected
+
+  /facebook/connect:
+    post:
+      operationId: connectFacebookPage
+      tags: [facebook]
+      summary: Connect a Facebook page
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FacebookPageInput"
+      responses:
+        "200":
+          description: Page connected
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FacebookPage"
+
+  /facebook/disconnect:
+    post:
+      operationId: disconnectFacebookPage
+      tags: [facebook]
+      summary: Disconnect Facebook page
+      responses:
+        "200":
+          description: Disconnected
+
+  /facebook/posts:
+    get:
+      operationId: getFacebookPosts
+      tags: [facebook]
+      summary: List recent Facebook posts from connected page
+      responses:
+        "200":
+          description: List of posts
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/FacebookPost"
+
+  /rules:
+    get:
+      operationId: listRules
+      tags: [rules]
+      summary: List automation rules
+      responses:
+        "200":
+          description: List of rules
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AutomationRule"
+    post:
+      operationId: createRule
+      tags: [rules]
+      summary: Create an automation rule
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AutomationRuleInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AutomationRule"
+
+  /rules/{id}:
+    get:
+      operationId: getRule
+      tags: [rules]
+      summary: Get an automation rule
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Rule details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AutomationRule"
+        "404":
+          description: Not found
+    patch:
+      operationId: updateRule
+      tags: [rules]
+      summary: Update an automation rule
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AutomationRuleUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AutomationRule"
+        "404":
+          description: Not found
+    delete:
+      operationId: deleteRule
+      tags: [rules]
+      summary: Delete an automation rule
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /rules/{id}/toggle:
+    patch:
+      operationId: toggleRule
+      tags: [rules]
+      summary: Toggle a rule on/off
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RuleToggleInput"
+      responses:
+        "200":
+          description: Toggled
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AutomationRule"
+
+  /settings:
+    get:
+      operationId: getSettings
+      tags: [settings]
+      summary: Get app settings
+      responses:
+        "200":
+          description: Current settings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AppSettings"
+    patch:
+      operationId: updateSettings
+      tags: [settings]
+      summary: Update app settings
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AppSettingsUpdate"
+      responses:
+        "200":
+          description: Updated settings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AppSettings"
+
+  /logs:
+    get:
+      operationId: listLogs
+      tags: [logs]
+      summary: List activity logs
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 50
+        - name: offset
+          in: query
+          schema:
+            type: integer
+            default: 0
+        - name: status
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of logs
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LogListResponse"
+    delete:
+      operationId: clearLogs
+      tags: [logs]
+      summary: Clear all logs
+      responses:
+        "204":
+          description: Cleared
+
+  /webhook:
+    get:
+      operationId: verifyWebhook
+      tags: [webhook]
+      summary: Facebook webhook verification challenge
+      parameters:
+        - name: hub.mode
+          in: query
+          schema:
+            type: string
+        - name: hub.verify_token
+          in: query
+          schema:
+            type: string
+        - name: hub.challenge
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Challenge response
+        "403":
+          description: Forbidden
+    post:
+      operationId: handleWebhook
+      tags: [webhook]
+      summary: Handle Facebook webhook events
+      responses:
+        "200":
+          description: Event received
+
 components:
   schemas:
     HealthStatus:
       type: object
+      required: [status]
       properties:
         status:
           type: string
-      required:
-        - status
 
+    DashboardStats:
+      type: object
+      required: [totalComments, totalDmsSent, activeRules, failedRequests, automationEnabled]
+      properties:
+        totalComments:
+          type: integer
+        totalDmsSent:
+          type: integer
+        activeRules:
+          type: integer
+        failedRequests:
+          type: integer
+        automationEnabled:
+          type: boolean
+        recentActivity:
+          type: array
+          items:
+            $ref: "#/components/schemas/ActivityLog"
+
+    FacebookPage:
+      type: object
+      required: [id, pageId, pageName, connectedAt]
+      properties:
+        id:
+          type: integer
+        pageId:
+          type: string
+        pageName:
+          type: string
+        pageAccessToken:
+          type: ["string", "null"]
+        connectedAt:
+          type: string
+
+    FacebookPageInput:
+      type: object
+      required: [pageId, pageName, pageAccessToken]
+      properties:
+        pageId:
+          type: string
+        pageName:
+          type: string
+        pageAccessToken:
+          type: string
+
+    FacebookPost:
+      type: object
+      required: [id, postId, message, createdTime, automationEnabled]
+      properties:
+        id:
+          type: integer
+        postId:
+          type: string
+        message:
+          type: string
+        createdTime:
+          type: string
+        automationEnabled:
+          type: boolean
+        commentCount:
+          type: ["integer", "null"]
+
+    AutomationRule:
+      type: object
+      required: [id, name, triggerType, replyMessage, enabled, createdAt]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        triggerType:
+          type: string
+          enum: [all, keyword]
+        keyword:
+          type: ["string", "null"]
+        replyMessage:
+          type: string
+        dmMessage:
+          type: ["string", "null"]
+        sendDm:
+          type: boolean
+        postId:
+          type: ["string", "null"]
+        enabled:
+          type: boolean
+        createdAt:
+          type: string
+
+    AutomationRuleInput:
+      type: object
+      required: [name, triggerType, replyMessage]
+      properties:
+        name:
+          type: string
+        triggerType:
+          type: string
+          enum: [all, keyword]
+        keyword:
+          type: ["string", "null"]
+        replyMessage:
+          type: string
+        dmMessage:
+          type: ["string", "null"]
+        sendDm:
+          type: boolean
+        postId:
+          type: ["string", "null"]
+
+    AutomationRuleUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        triggerType:
+          type: string
+          enum: [all, keyword]
+        keyword:
+          type: ["string", "null"]
+        replyMessage:
+          type: string
+        dmMessage:
+          type: ["string", "null"]
+        sendDm:
+          type: boolean
+        postId:
+          type: ["string", "null"]
+        enabled:
+          type: boolean
+
+    RuleToggleInput:
+      type: object
+      required: [enabled]
+      properties:
+        enabled:
+          type: boolean
+
+    AppSettings:
+      type: object
+      required: [id, automationEnabled, commentReplyEnabled, dmEnabled, dmDelaySeconds, enableLogging, retryFailedRequests, webhookVerifyToken]
+      properties:
+        id:
+          type: integer
+        automationEnabled:
+          type: boolean
+        commentReplyEnabled:
+          type: boolean
+        dmEnabled:
+          type: boolean
+        dmDelaySeconds:
+          type: integer
+        enableLogging:
+          type: boolean
+        retryFailedRequests:
+          type: boolean
+        webhookVerifyToken:
+          type: string
+        defaultReplyMessage:
+          type: ["string", "null"]
+        defaultDmMessage:
+          type: ["string", "null"]
+
+    AppSettingsUpdate:
+      type: object
+      properties:
+        automationEnabled:
+          type: boolean
+        commentReplyEnabled:
+          type: boolean
+        dmEnabled:
+          type: boolean
+        dmDelaySeconds:
+          type: integer
+        enableLogging:
+          type: boolean
+        retryFailedRequests:
+          type: boolean
+        webhookVerifyToken:
+          type: string
+        defaultReplyMessage:
+          type: ["string", "null"]
+        defaultDmMessage:
+          type: ["string", "null"]
+
+    ActivityLog:
+      type: object
+      required: [id, createdAt, status]
+      properties:
+        id:
+          type: integer
+        userName:
+          type: ["string", "null"]
+        commentText:
+          type: ["string", "null"]
+        replySent:
+          type: boolean
+        dmSent:
+          type: boolean
+        status:
+          type: string
+          enum: [success, failed, reply_only]
+        errorMessage:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    LogListResponse:
+      type: object
+      required: [logs, total]
+      properties:
+        logs:
+          type: array
+          items:
+            $ref: "#/components/schemas/ActivityLog"
+        total:
+          type: integer

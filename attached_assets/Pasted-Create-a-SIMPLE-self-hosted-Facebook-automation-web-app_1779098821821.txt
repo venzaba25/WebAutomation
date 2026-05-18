@@ -1,0 +1,145 @@
+Create a SIMPLE self-hosted Facebook automation web app.
+
+This is NOT a SaaS platform.
+No subscriptions.
+No multi-user system.
+No payment system.
+Only one admin user is needed.
+
+PURPOSE:
+The app should automate:
+
+1. Auto comment replies on Facebook posts
+2. Auto Messenger DM when someone comments for the FIRST TIME
+
+TECH STACK:
+
+* Frontend: Next.js
+* Backend: Node.js + Express
+* Database: Supabase
+* Styling: TailwindCSS
+* Facebook Integration: Meta Graph API + Webhooks
+
+MAIN FEATURES:
+
+1. FACEBOOK LOGIN
+
+* Connect Facebook account
+* Select Facebook Page
+* Save Page Access Token
+
+2. AUTO COMMENT REPLY
+   Allow admin to:
+
+* Set auto reply message
+* Choose:
+
+  * All posts
+  * Specific post
+  * Keyword triggers
+
+Example:
+IF comment contains:
+"price"
+
+THEN reply:
+"Check your inbox 😊"
+
+3. AUTO DIRECT MESSAGE
+   When someone comments for the FIRST TIME:
+
+* Send automatic Messenger DM
+* Avoid duplicate DMs
+* Save commenter ID in database
+
+Example DM:
+"Hi! Thanks for commenting 😊 Here are the details."
+
+4. SIMPLE DASHBOARD
+   Dashboard should include:
+
+* Connected page
+* Automation ON/OFF toggle
+* Auto reply settings
+* DM settings
+* Logs/history
+
+5. FACEBOOK WEBHOOK SYSTEM
+   Use Meta Webhooks to:
+
+* Detect new comments
+* Trigger automation
+
+FLOW:
+
+1. User comments on Facebook post
+2. Webhook receives comment
+3. Check if user already got DM
+4. Reply to comment
+5. Send Messenger DM
+6. Save log
+
+DATABASE TABLES:
+
+* settings
+* facebook_pages
+* processed_users
+* logs
+
+IMPORTANT FACEBOOK API DETAILS:
+Use:
+
+* Facebook Graph API
+* Facebook Webhooks
+* Page Access Tokens
+
+Required permissions:
+
+* pages_manage_engagement
+* pages_read_engagement
+* pages_manage_metadata
+* pages_messaging
+* pages_show_list
+
+IMPORTANT:
+
+* Use long-lived Page Access Tokens
+* Validate webhook signatures
+* Add retry handling if Facebook API fails
+* Prevent duplicate replies/messages
+
+UI DESIGN:
+
+* Very simple admin panel
+* Clean layout
+* Easy settings page
+* Minimal modern design
+
+BONUS FEATURES:
+
+* Delay before DM sending
+* Keyword filtering
+* Multiple reply templates
+* AI reply suggestions
+
+IMPORTANT:
+Generate:
+
+* Full source code
+* Folder structure
+* API routes
+* Webhook handlers
+* Facebook OAuth setup
+* Meta App configuration guide
+* .env example
+* Local setup instructions
+* Deployment guide for Railway or Render
+
+Also explain:
+
+* How to create Meta Developer App
+* How to enable Messenger permissions
+* How to configure webhook callback URL
+* How to test Facebook comment events locally
+
+follow the design in the attached image.
